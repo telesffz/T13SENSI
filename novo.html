@@ -1,0 +1,483 @@
+```
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NETFLIX</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff0000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="NETIFLIX">
+<link rel="apple-touch-icon" href="icon.jpg">
+<style>
+:root {
+  --primary-color: red;
+}
+html, body {margin:0; padding:0; height:100%; font-family:'Segoe UI', sans-serif; overflow:hidden; background:black; color:white; user-select:none;}
+canvas{position:fixed; top:0; left:0; width:100%; height:100%; z-index:0;}
+
+#loginBox{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:320px; background:rgba(0,0,0,0.6); backdrop-filter:blur(6px);
+  padding:20px; border-radius:12px; border:1px solid var(--primary-color);
+  text-align:center; z-index:2;
+}
+#loginBox h1{color:var(--primary-color); font-size:26px; margin-bottom:20px; text-shadow:0 0 10px var(--primary-color);}
+#loginBox input[type="password"]{
+  width:100%; padding:8px; border-radius:6px; border:1px solid var(--primary-color); margin-bottom:12px;
+  background:rgba(255,255,255,0.05); color:white; font-size:14px; box-sizing:border-box;
+}
+#loginBox button{
+  width:100%; padding:10px; font-weight:bold; font-size:14px;
+  border-radius:8px; border:none; cursor:pointer;
+  background:linear-gradient(to right,var(--primary-color),#000); color:white;
+  box-shadow:0 0 12px var(--primary-color); transition:transform 0.1s ease;
+}
+#loginBox button:active{transform:scale(0.95);}
+#loginMessage{font-size:14px; margin-top:8px; height:18px; color:var(--primary-color); font-weight:bold;}
+.desenvolvedor-login{color:var(--primary-color); margin-top:8px; font-size:13px;}
+
+#painel-principal{
+  display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:340px; min-height:420px; backdrop-filter:blur(10px); background:rgba(30,0,0,0.5);
+  border:1px solid var(--primary-color); border-radius:15px; padding:12px;
+  box-shadow:0 0 12px var(--primary-color); text-align:center; z-index:2;
+  opacity:0; transition:opacity 0.5s ease;
+}
+#painel-principal h1{font-size:18px; color:var(--primary-color); margin-bottom:6px; text-shadow:0 0 8px var(--primary-color);}
+#painel-principal .subtitulo{font-size:13px; color:#ff6666; margin-bottom:10px;}
+
+#navButtons{display:flex; justify-content:space-around; margin-bottom:10px;}
+#navButtons button{
+  flex:1; margin:0 3px; padding:6px; font-weight:bold; font-size:12px;
+  border-radius:8px; border:none; cursor:pointer;
+  background:linear-gradient(to right,var(--primary-color),#000); color:white;
+  box-shadow:0 0 10px var(--primary-color); transition:all 0.2s ease; opacity:0.7;
+}
+#navButtons button.active{
+  opacity:1; background:linear-gradient(to right,#ff3333,var(--primary-color));
+  box-shadow:0 0 18px var(--primary-color);
+}
+#navButtons button:active{filter:brightness(1.3);}
+
+.screen{display:none;}
+.screen.active{display:block;}
+
+.btn{
+  width:100%; padding:9px; font-weight:bold; font-size:14px;
+  border-radius:10px; border:none; cursor:pointer;
+  color:white; background:linear-gradient(to right,var(--primary-color),#000);
+  box-shadow:0 0 14px var(--primary-color);
+  transition:transform 0.1s ease, filter 0.2s ease; margin-top:10px;
+}
+.btn:active{transform:scale(0.95); filter:brightness(1.4);}
+label{display:block; font-size:13px; margin:6px 0 3px; text-align:left;}
+input[type="checkbox"]{accent-color:var(--primary-color); transform:scale(1.1); margin-right:6px;}
+.slider-info{text-align:center; margin-top:-4px; margin-bottom:6px; font-size:12px;}
+.aux-btn{flex:1; margin:0 2px; padding:5px; font-size:13px; border-radius:6px; border:none; cursor:pointer; background:#440000; color:white; box-shadow:0 0 8px var(--primary-color); opacity:0.6; transition:all 0.2s ease;}
+.aux-btn.selected{background:var(--primary-color); opacity:1;}
+.aux-btn:active{transform:scale(0.95); filter:brightness(1.3);}
+.desenvolvedor{margin-top:8px; font-size:12px; color:var(--primary-color);}
+
+#msgSucesso{
+  position:absolute; top:calc(50% + 220px); left:50%; transform:translateX(-50%);
+  background:rgba(0,0,0,0.85); color:var(--primary-color); padding:8px 14px; border-radius:10px;
+  font-weight:bold; font-size:14px; opacity:0; transition:opacity 0.4s ease; text-align:center; z-index:4;
+}
+#msgSucesso.show{opacity:1;}
+#fovCanvas{position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:5;}
+
+#bannerInject{
+  position:fixed; top:10px; left:50%; transform:translateX(-50%);
+  background:var(--primary-color); color:black; padding:10px 20px;
+  font-weight:bold; font-size:18px; border-radius:8px;
+  box-shadow:0 0 12px var(--primary-color); display:none; z-index:10;
+}
+
+#temaButtons{display:flex; justify-content:center; gap:8px; margin-top:10px;}
+#temaButtons button{padding:5px 12px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; font-size:12px;}
+#temaAzul{background:blue; color:white;}
+#temaAmarelo{background:yellow; color:black;}
+#temaRosa{background:pink; color:black;}
+
+.social-link{display:inline-block; margin:6px 0; color:var(--primary-color); font-size:13px; text-decoration:none; font-weight:bold;}
+.social-link:hover{text-decoration:underline;}
+.social-title{font-size:13px; font-weight:bold; margin:8px 0 2px; color:#ff6666;}
+
+#btnInstalarPWA{
+  width:100%; padding:9px; font-weight:bold; font-size:14px;
+  border-radius:10px; border:none; cursor:pointer;
+  color:white; background:linear-gradient(to right,#cc0000,#000);
+  box-shadow:0 0 14px red; transition:transform 0.1s ease, filter 0.2s ease;
+  margin-top:10px; display:none;
+}
+#btnInstalarPWA:active{transform:scale(0.95); filter:brightness(1.4);}
+</style>
+</head>
+<body>
+
+<canvas id="loginStarsCanvas"></canvas>
+
+<div id="loginBox">
+  <h1>Auxilio External @TELESFFZ</h1>
+  <input type="password" id="senha" placeholder="Adicione Sua Key">
+  <button id="btnLogin">ACESSAR PAINEL</button>
+  <div class="desenvolvedor-login">@TELESFFZ</div>
+  <div id="loginMessage"></div>
+</div>
+
+<div id="painel-principal">
+  <div id="navButtons">
+    <button id="btnFFH4X" class="active">FFH4X</button>
+    <button id="btnInfo">INFO</button>
+    <button id="btnSensiAndroid">ANDROID</button>
+    <button id="btnSensiIphone">IPHONE</button>
+  </div>
+
+  <!-- FFH4X -->
+  <div id="screenOpcoes" class="screen active">
+    <h1>Auxilio @TELESFFZ</h1>
+    <div class="subtitulo">Painel External @TELESFFZ, Um Dos Melhores Do Cenario!!!</div>
+    <label><input type="checkbox" id="auxCabeca">Aimbot Legit</label>
+    <label><input type="checkbox" id="aimFov">Norecoil Full</label>
+
+    <div id="tipoFocoButtons" style="margin:8px 0;">
+      <label>Tipo de Foco</label>
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <button class="aux-btn" data-value="cabeca">Cabeca</button>
+        <button class="aux-btn" data-value="pescoco">Pescoco</button>
+        <button class="aux-btn" data-value="peito">Peito</button>
+      </div>
+    </div>
+
+    <div id="auxilioHeadButtons" style="margin:8px 0;">
+      <label>Auxilio Head</label>
+      <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+        <button class="aux-btn" data-value="leve">Leve</button>
+        <button class="aux-btn" data-value="medio">Medio</button>
+        <button class="aux-btn" data-value="forte">Forte</button>
+      </div>
+    </div>
+
+    <label><input type="checkbox" id="showFovCircle">Mostrar Roda Fov</label>
+    <input type="range" id="fov" min="1" max="360" value="90">
+    <div class="slider-info">Fov Atual: <span id="fovValue">90</span></div>
+
+    <button class="btn" id="btnInject">INJECT</button>
+    <button id="btnInstalarPWA">📲 INSTALAR APP</button>
+    <div class="desenvolvedor">Criador Oficial @TELESFFZ</div>
+  </div>
+
+  <!-- INFO -->
+  <div id="screenInfo" class="screen">
+    <h1>Painel External @TELESFFZ</h1>
+    <p style="font-size:12px; margin:4px 0 10px;">Ajuste Suas Opcoes E Clique Em INJECT Para Aplicar Antes De Entrar No Jogo.</p>
+
+    <div style="margin-top:8px; display:flex; gap:8px; justify-content:center;">
+      <button class="btn" id="btnAbrirFFInfo" style="flex:1; max-width:150px; padding:8px; font-size:13px;">FF NORMAL</button>
+      <button class="btn" id="btnAbrirFFMaxInfo" style="flex:1; max-width:150px; padding:8px; font-size:13px;">FF MAX</button>
+    </div>
+
+    <div class="social-title">INSTAGRAM:</div>
+    <a class="social-link" href="https://www.instagram.com/eu.teleszzq?igsh=bGdhMzZiODdlbXJp" target="_blank" rel="noopener noreferrer">@eu.teleszzq</a>
+
+    <div class="social-title">TIKTOK:</div>
+    <a class="social-link" href="https://www.tiktok.com/@king_kingzada" target="_blank" rel="noopener noreferrer">@king_kingzada</a>
+
+    <div id="temaButtons">
+      <button id="temaAzul">AZUL</button>
+      <button id="temaAmarelo">AMARELO</button>
+      <button id="temaRosa">ROSA</button>
+    </div>
+    <button class="btn" id="btnInjectInfo">INJECT</button>
+  </div>
+
+  <!-- SENSI ANDROID -->
+  <div id="screenSensiAndroid" class="screen">
+    <h1>SENSI ANDROID</h1>
+    <div class="subtitulo">Sensibilidade Gerada Para Android</div>
+    <label>Geral: <span id="sensiGeralAndroid">--</span></label>
+    <label>Red Dot: <span id="sensiRedDotAndroid">--</span></label>
+    <label>2x: <span id="sensi2xAndroid">--</span></label>
+    <label>4x: <span id="sensi4xAndroid">--</span></label>
+    <label>Botao: <span id="sensiBotaoAndroid">--</span></label>
+    <label>DPI: <span id="sensiDpiAndroid">--</span></label>
+    <button class="btn" id="btnGerarSensiAndroid">GERAR SENSI</button>
+  </div>
+
+  <!-- SENSI IPHONE -->
+  <div id="screenSensiIphone" class="screen">
+    <h1>SENSI IPHONE</h1>
+    <div class="subtitulo">Sensibilidade Gerada Para iPhone</div>
+    <label>Geral: <span id="sensiGeralIphone">--</span></label>
+    <label>Red Dot: <span id="sensiRedDotIphone">--</span></label>
+    <label>2x: <span id="sensi2xIphone">--</span></label>
+    <label>4x: <span id="sensi4xIphone">--</span></label>
+    <label>Botao: <span id="sensiBotaoIphone">--</span></label>
+    <label>Ciclos: <span id="sensiCiclosIphone">--</span></label>
+    <button class="btn" id="btnGerarSensiIphone">GERAR SENSI</button>
+  </div>
+</div>
+
+<div id="bannerInject">CODIGOS INJETADOS!!!</div>
+<div id="msgSucesso"></div>
+<canvas id="fovCanvas"></canvas>
+<audio id="rainAudio" src="https://www.soundjay.com/nature/rain-01.mp3" autoplay loop playsinline></audio>
+
+<script>
+// === SERVICE WORKER ===
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+
+// === PWA INSTALL ===
+let deferredPrompt = null;
+const btnInstalar = document.getElementById('btnInstalarPWA');
+
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  btnInstalar.style.display = 'block';
+});
+
+btnInstalar.addEventListener('click', function() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(result) {
+    deferredPrompt = null;
+    btnInstalar.style.display = 'none';
+  });
+});
+
+window.addEventListener('appinstalled', function() {
+  btnInstalar.style.display = 'none';
+  deferredPrompt = null;
+});
+
+// === AUTO LOGIN ===
+const STORAGE_KEY = "telesffz_autologin";
+
+function entrarNoPainel(animado) {
+  if (animado) {
+    msgSucesso.textContent = "ACESSANDO PAINEL XIT!!!";
+    msgSucesso.classList.add("show");
+    setTimeout(function() {
+      msgSucesso.classList.remove("show");
+      loginBox.style.transition = 'opacity 0.5s';
+      loginBox.style.opacity = '0';
+      setTimeout(function() {
+        loginBox.style.display = 'none';
+        painel.style.display = 'block';
+        setTimeout(function() { painel.style.opacity = '1'; }, 50);
+      }, 500);
+    }, 2500);
+  } else {
+    loginBox.style.display = 'none';
+    painel.style.display = 'block';
+    setTimeout(function() { painel.style.opacity = '1'; }, 50);
+  }
+}
+
+const rainAudio = document.getElementById('rainAudio');
+rainAudio.volume = 0.15;
+rainAudio.play().catch(function(){});
+
+const btnLogin = document.getElementById('btnLogin');
+const senhaInput = document.getElementById('senha');
+const loginBox = document.getElementById('loginBox');
+const painel = document.getElementById('painel-principal');
+const loginMessage = document.getElementById('loginMessage');
+const msgSucesso = document.getElementById('msgSucesso');
+
+if (localStorage.getItem(STORAGE_KEY) === "true") {
+  entrarNoPainel(false);
+}
+
+btnLogin.addEventListener('click', function() {
+  if (senhaInput.value === "S7") {
+    loginMessage.textContent = "";
+    localStorage.setItem(STORAGE_KEY, "true");
+    entrarNoPainel(true);
+  } else {
+    loginMessage.textContent = "SENHA ERRADA";
+  }
+});
+
+// === NAVEGACAO ===
+var tabs = [
+  {btn:'btnFFH4X', screen:'screenOpcoes'},
+  {btn:'btnInfo', screen:'screenInfo'},
+  {btn:'btnSensiAndroid', screen:'screenSensiAndroid'},
+  {btn:'btnSensiIphone', screen:'screenSensiIphone'}
+];
+tabs.forEach(function(t) {
+  var b = document.getElementById(t.btn);
+  var s = document.getElementById(t.screen);
+  b.addEventListener('click', function() {
+    tabs.forEach(function(x) { document.getElementById(x.btn).classList.remove('active'); });
+    tabs.forEach(function(x) { document.getElementById(x.screen).classList.remove('active'); });
+    b.classList.add('active');
+    s.classList.add('active');
+  });
+});
+
+// === FOV ===
+var fov = document.getElementById("fov");
+var fovValue = document.getElementById("fovValue");
+fov.addEventListener("input", function() { fovValue.textContent = fov.value; });
+
+var fovCanvas = document.getElementById('fovCanvas');
+var ctxFov = fovCanvas.getContext('2d');
+function resizeFov() { fovCanvas.width = window.innerWidth; fovCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeFov); resizeFov();
+
+function drawFovCircle() {
+  ctxFov.clearRect(0, 0, fovCanvas.width, fovCanvas.height);
+  if (document.getElementById('showFovCircle').checked) {
+    var centerX = fovCanvas.width / 2;
+    var centerY = fovCanvas.height / 2;
+    var radius = parseInt(fov.value, 10);
+    ctxFov.beginPath();
+    ctxFov.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+    ctxFov.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim();
+    ctxFov.lineWidth = 4;
+    ctxFov.stroke();
+  }
+  requestAnimationFrame(drawFovCircle);
+}
+drawFovCircle();
+
+// === AUX BUTTONS ===
+['tipoFocoButtons','auxilioHeadButtons'].forEach(function(containerId) {
+  var buttons = document.querySelectorAll('#' + containerId + ' .aux-btn');
+  buttons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      buttons.forEach(function(b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+    });
+  });
+});
+
+// === TOUCH ===
+var telesfzTouchActive = false;
+function ativarTELESFFZTouch() {
+  if (telesfzTouchActive) return;
+  telesfzTouchActive = true;
+  var lastX = null, lastY = null;
+  var smoothFactor = 0.35, predictiveFactor = 1.00, accelLimiter = 0.40;
+  var stabilityLock = 2.45, responseBoost = 0.92, microCorrect = 0.18;
+  window.addEventListener("touchmove", function(ev) {
+    if (!telesfzTouchActive) return;
+    var t = ev.touches[0];
+    var x = t.clientX, y = t.clientY;
+    if (lastX === null) { lastX = x; lastY = y; return; }
+    x = lastX + (x - lastX) * smoothFactor;
+    y = lastY + (y - lastY) * smoothFactor;
+    x += (x - lastX) * predictiveFactor;
+    y += (y - lastY) * predictiveFactor;
+    x = lastX + (x - lastX) * (1 - accelLimiter);
+    y = lastY + (y - lastY) * (1 - accelLimiter);
+    x = (x * (1 - stabilityLock)) + (lastX * stabilityLock);
+    y = (y * (1 - stabilityLock)) + (lastY * stabilityLock);
+    x = lastX + (x - lastX) * (1 - microCorrect);
+    y = lastY + (y - lastY) * (1 - microCorrect);
+    x = lastX + (x - lastX) * responseBoost;
+    y = lastY + (y - lastY) * responseBoost;
+    lastX = x; lastY = y;
+  });
+}
+
+// === INJECT ===
+function injectAction() {
+  var banner = document.getElementById('bannerInject');
+  banner.style.display = "block";
+  msgSucesso.textContent = "INJETANDO CODIGOS...";
+  msgSucesso.classList.add("show");
+  setTimeout(function() {
+    msgSucesso.textContent = "CODIGOS INJETADOS!!!";
+    setTimeout(function() { msgSucesso.classList.remove("show"); }, 2500);
+  }, 1500);
+  ativarTELESFFZTouch();
+}
+document.getElementById("btnInject").addEventListener("click", injectAction);
+document.getElementById("btnInjectInfo").addEventListener("click", injectAction);
+
+// === SENSI ANDROID ===
+function gerarSensiAndroid() {
+  var geral = Math.floor(Math.random() * (200 - 80 + 1) + 80);
+  document.getElementById("sensiGeralAndroid").textContent = geral;
+  document.getElementById("sensiRedDotAndroid").textContent = Math.floor(geral * 0.9);
+  document.getElementById("sensi2xAndroid").textContent = Math.floor(geral * 0.8);
+  document.getElementById("sensi4xAndroid").textContent = Math.floor(geral * 0.7);
+  document.getElementById("sensiBotaoAndroid").textContent = Math.floor(Math.random() * (60 - 30 + 1) + 30);
+  document.getElementById("sensiDpiAndroid").textContent = Math.floor(411 + ((960 - 411) * (200 - geral) / (200 - 80)));
+}
+
+// === SENSI IPHONE ===
+function gerarSensiIphone() {
+  var geral = Math.floor(Math.random() * (200 - 80 + 1) + 80);
+  document.getElementById("sensiGeralIphone").textContent = geral;
+  document.getElementById("sensiRedDotIphone").textContent = Math.floor(geral * 0.9);
+  document.getElementById("sensi2xIphone").textContent = Math.floor(geral * 0.8);
+  document.getElementById("sensi4xIphone").textContent = Math.floor(geral * 0.7);
+  document.getElementById("sensiBotaoIphone").textContent = Math.floor(Math.random() * (60 - 30 + 1) + 30);
+  document.getElementById("sensiCiclosIphone").textContent = geral >= 160 ? 2 : geral >= 120 ? 4 : 6;
+}
+document.getElementById("btnGerarSensiAndroid").addEventListener("click", gerarSensiAndroid);
+document.getElementById("btnGerarSensiIphone").addEventListener("click", gerarSensiIphone);
+
+// === ESTRELAS ===
+var canvasLoginStars = document.getElementById('loginStarsCanvas');
+var ctxLoginStars = canvasLoginStars.getContext('2d');
+function resizeLoginStars() { canvasLoginStars.width = window.innerWidth; canvasLoginStars.height = window.innerHeight; }
+window.addEventListener('resize', resizeLoginStars); resizeLoginStars();
+var starsLogin = [];
+function initLoginStars(count) {
+  starsLogin = [];
+  for (var i = 0; i < count; i++) {
+    starsLogin.push({ x: Math.random() * canvasLoginStars.width, y: Math.random() * canvasLoginStars.height, radius: 1 + Math.random() * 2, speed: 0.2 + Math.random() * 0.3 });
+  }
+}
+function drawLoginStars() {
+  ctxLoginStars.clearRect(0, 0, canvasLoginStars.width, canvasLoginStars.height);
+  starsLogin.forEach(function(s) {
+    ctxLoginStars.beginPath();
+    ctxLoginStars.arc(s.x, s.y, s.radius, 0, 2 * Math.PI);
+    ctxLoginStars.fillStyle = "white";
+    ctxLoginStars.fill();
+    s.y += s.speed;
+    if (s.y > canvasLoginStars.height) { s.y = 0; s.x = Math.random() * canvasLoginStars.width; }
+  });
+  requestAnimationFrame(drawLoginStars);
+}
+initLoginStars(150);
+drawLoginStars();
+
+// === TEMAS ===
+document.getElementById('temaAzul').addEventListener('click', function() { document.documentElement.style.setProperty('--primary-color','blue'); });
+document.getElementById('temaAmarelo').addEventListener('click', function() { document.documentElement.style.setProperty('--primary-color','yellow'); });
+document.getElementById('temaRosa').addEventListener('click', function() { document.documentElement.style.setProperty('--primary-color','pink'); });
+
+// === ABRIR APP ===
+function tryOpenApp(uri, fallbackMessage) {
+  var opened = false;
+  function handleVisibility() { if (document.hidden) opened = true; }
+  document.addEventListener('visibilitychange', handleVisibility);
+  var iframe = document.createElement('iframe');
+  iframe.style.display = 'none';
+  iframe.src = uri;
+  document.body.appendChild(iframe);
+  window.location.href = uri;
+  setTimeout(function() {
+    document.removeEventListener('visibilitychange', handleVisibility);
+    try { document.body.removeChild(iframe); } catch(e) {}
+    if (!opened) alert("Nao foi possivel abrir o app. Verifique se o jogo esta instalado.");
+  }, 1000);
+}
+document.getElementById("btnAbrirFFInfo").addEventListener("click", function() { tryOpenApp("freefire://launch"); });
+document.getElementById("btnAbrirFFMaxInfo").addEventListener("click", function() { tryOpenApp("freefiremax://launch"); });
+</script>
+</body>
+</html>
